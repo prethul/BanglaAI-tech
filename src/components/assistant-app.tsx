@@ -541,7 +541,7 @@ export function AssistantApp() {
               </section>
               <div className="hero-composer-area">
                 {renderComposer(true)}
-                <div className="composer-helper"><span>Press <kbd>Enter</kbd> to send · <kbd>Shift + Enter</kbd> for a new line</span><span className="context-note"><ShieldCheck size={14} /> Private, by design</span></div>
+                <div className="composer-helper"><span>Press <kbd>Enter</kbd> to send · <kbd>Shift + Enter</kbd> for a new line</span></div>
               </div>
               <div className="prompt-suggestions" aria-label="Example prompts">
                 <span>Try asking</span>

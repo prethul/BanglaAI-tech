@@ -44,6 +44,7 @@ button:disabled { cursor: not-allowed; }
 @keyframes softPulse { 0%,100% { opacity: .62; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.04); } }
 @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
 @keyframes bounceDot { 0%,60%,100% { transform: translateY(0); opacity: .48; } 30% { transform: translateY(-5px); opacity: 1; } }
+@keyframes slideUpIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes spin { to { transform: rotate(360deg); } }
 .spin { animation: spin 1s linear infinite; }
 
@@ -181,8 +182,6 @@ button:disabled { cursor: not-allowed; }
 .stop-button { background: #ededef; color: #6f7082; box-shadow: none; }
 .composer-helper { display: flex; align-items: center; justify-content: space-between; margin: 10px 4px 0; color: #9a9aa8; font-size: 9px; }
 .composer-helper kbd { padding: 2px 4px; color: #838395; background: #f4f3f8; border: 1px solid #e7e6ed; border-radius: 4px; font-family: inherit; font-size: 8px; }
-.context-note { display: inline-flex; align-items: center; gap: 4px; color: #9b9baa; }
-.context-note svg { color: #76aaa0; }
 .active-mode-strip { display: flex; align-items: center; gap: 7px; min-height: 30px; margin: -2px 0 8px; padding: 4px 7px; color: #6458bd; background: #f5f3ff; border: 1px solid #eeebff; border-radius: 8px; font-size: 9px; font-weight: 650; }
 .mode-strip-icon { display: grid; place-items: center; color: #7568d6; }
 .mode-strip-desc { overflow: hidden; color: #9691b2; font-size: 8.5px; font-weight: 450; text-overflow: ellipsis; white-space: nowrap; }
@@ -228,7 +227,7 @@ button:disabled { cursor: not-allowed; }
 .chat-conversation-header h1 { overflow: hidden; max-width: 54vw; margin: 3px 0 0; color: #38384d; font-size: 13px; font-weight: 620; text-overflow: ellipsis; white-space: nowrap; }
 .chat-conversation-header .model-control { background: rgba(255,255,255,.77); }
 .message-list { width: min(100%, 856px); min-height: 0; flex: 1; overflow-y: auto; margin: 0 auto; padding: 30px 28px 42px; scrollbar-width: thin; scrollbar-color: #d1d0de transparent; }
-.message-row { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 28px; }
+.message-row { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 28px; animation: slideUpIn .24s ease-out both; }
 .message-avatar { display: grid; place-items: center; flex: 0 0 29px; width: 29px; height: 29px; border-radius: 10px; font-size: 10px; font-weight: 720; }
 .assistant-message-avatar { color: white; background: linear-gradient(145deg,#8878ea,#6353ca); box-shadow: 0 4px 10px rgba(96,78,194,.18); }
 .user-message-avatar { color: #fff; background: #9293a7; }
@@ -646,7 +645,6 @@ button:disabled { cursor: not-allowed; }
   .composer-char-count { display: none; }
   .composer-helper { align-items: flex-start; gap: 8px; font-size: 7.5px; }
   .composer-helper kbd { font-size: 7px; }
-  .context-note { white-space: nowrap; font-size: 7px; }
   .feature-section { margin-top: 31px; }
   .feature-section-heading { margin-bottom: 10px; }
   .feature-section-heading h2 { font-size: 15px; }
@@ -1407,15 +1405,6 @@ textarea:focus-visible {
   font-size: 11px;
 }
 
-.context-note {
-  gap: 6px;
-  color: #69756f;
-}
-
-.context-note svg {
-  color: var(--brand);
-}
-
 .composer-provider-warning {
   font-size: 12px;
 }
@@ -1840,6 +1829,7 @@ textarea:focus-visible {
   width: min(100%, 768px);
   margin: 0 auto;
   padding: 0 0 8px;
+  animation: slideUpIn .32s ease-out both;
 }
 
 .composer-docked {
@@ -3062,8 +3052,7 @@ textarea:focus-visible {
 }
 
 [data-theme="dark"] .welcome-hero h1 span,
-[data-theme="dark"] .hero-eyebrow-dot,
-[data-theme="dark"] .context-note svg {
+[data-theme="dark"] .hero-eyebrow-dot {
   color: var(--brand);
 }
 
@@ -3267,16 +3256,6 @@ textarea:focus-visible {
 
   .composer-helper kbd {
     font-size: 9px;
-  }
-
-  .context-note {
-    white-space: nowrap;
-    font-size: 10px;
-  }
-
-  .context-note svg {
-    width: 12px;
-    flex: 0 0 12px;
   }
 
   .prompt-suggestions {
