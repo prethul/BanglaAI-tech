@@ -1232,7 +1232,7 @@ textarea:focus-visible {
 
 .hero-composer-area {
   width: min(100%, 780px);
-  margin: 34px auto 0;
+  margin: 48px auto 0;
 }
 
 .composer-card {
@@ -3191,7 +3191,7 @@ textarea:focus-visible {
   }
 
   .hero-composer-area {
-    margin-top: 26px;
+    margin-top: 34px;
   }
 
   .composer-hero {

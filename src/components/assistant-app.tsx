@@ -549,21 +549,6 @@ export function AssistantApp() {
                   </button>
                 ))}
               </div>
-              <section className="feature-section">
-                <div className="feature-section-heading"><div><p className="eyebrow">PICK A DIRECTION</p><h2>More than a chat box</h2></div><span className="feature-caption">A workspace for every kind of question</span></div>
-                <div className="feature-grid">
-                  <button type="button" className={`feature-card feature-research ${!researchEnabled ? "feature-unavailable" : ""}`} onClick={() => changeMode("research")}>
-                    <span className="feature-icon feature-icon-research"><Compass size={19} /></span><span className="feature-card-copy"><strong>Deep research</strong><span>Explore complex questions across multiple sources.</span></span><span className="feature-card-arrow"><ChevronRight size={16} /></span><span className="feature-tag">{researchEnabled ? "CITED REPORTS" : "TAVILY SETUP NEEDED"}</span>
-                  </button>
-                  <button type="button" className="feature-card feature-analytics" onClick={() => setView("analytics")}>
-                    <span className="feature-icon feature-icon-analytics"><BarChart3 size={19} /></span><span className="feature-card-copy"><strong>Analytics data</strong><span>Upload a spreadsheet and uncover its story.</span></span><span className="feature-card-arrow"><ChevronRight size={16} /></span><span className="feature-tag">CSV · EXCEL · 5 MB MAX</span>
-                  </button>
-                  <button type="button" className={`feature-card feature-recent ${!researchEnabled ? "feature-unavailable" : ""}`} onClick={() => changeMode("recent")}>
-                    <span className="feature-icon feature-icon-recent"><Globe2 size={19} /></span><span className="feature-card-copy"><strong>Recent data</strong><span>Search live coverage and the latest developments.</span></span><span className="feature-card-arrow"><ChevronRight size={16} /></span><span className="feature-tag">{researchEnabled ? "LIVE WEB SEARCH" : "TAVILY SETUP NEEDED"}</span>
-                  </button>
-                </div>
-                <button type="button" className="coding-shortcut" onClick={() => setView("coding")}><span className="coding-shortcut-icon"><Code2 size={17} /></span><span><strong>Building something?</strong><small>Open the Coding Assistant for generation, debugging, and safe previews.</small></span><span className="coding-shortcut-go">Open workspace <ChevronRight size={14} /></span></button>
-              </section>
               <div className="home-footer"><span>Thoughtful intelligence, at your pace.</span><span>{user ? "Your conversations are saved to your account" : `${guestRemaining ?? 5} of 5 guest prompts remaining`}</span></div>
             </div>}
 
