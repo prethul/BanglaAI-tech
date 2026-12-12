@@ -302,6 +302,10 @@ export function AssistantApp() {
     const prompt = (options?.content ?? input).trim();
     if (!prompt) return;
     const wasRegenerate = Boolean(options?.regenerate);
+    if (!wasRegenerate && (mode === "research" || mode === "recent") && !researchEnabled) {
+      setToast("Live search is not configured yet. Add TAVILY_API_KEY to your server environment.");
+      return;
+    }
     if (!selectedProvider?.enabled) {
       setToast(`${selectedProvider?.name || "An AI provider"} is not configured. Add a provider API key in your server environment first.`);
       return;
@@ -460,13 +464,10 @@ export function AssistantApp() {
   };
 
   const changeMode = (nextMode: Mode) => {
-    if ((nextMode === "research" || nextMode === "recent") && !researchEnabled) {
-      setToast("Live search is not configured yet. Add TAVILY_API_KEY to your server environment.");
-      return;
-    }
     setMode(nextMode);
-    setView("home");
-    setTimeout(() => composerRef.current?.focus(), 40);
+    if ((nextMode === "research" || nextMode === "recent") && !researchEnabled) {
+      setToast("Live search is not configured yet. Add TAVILY_API_KEY to your server environment to use this mode.");
+    }
   };
 
   const onComposerKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -495,7 +496,7 @@ export function AssistantApp() {
         <div className="composer-tools">
           <ModelControl providers={providers} provider={provider} model={model} onProviderChange={changeProvider} onModelChange={setModel} compact />
           <span className="composer-tools-divider" />
-          <label className="mode-picker-wrap"><Layers3 size={14} /><select aria-label="Assistant mode" value={mode} onChange={(event) => changeMode(event.target.value as Mode)}><option value="chat">Standard chat</option><option value="research" disabled={!researchEnabled}>Deep research{researchEnabled ? "" : " · Setup needed"}</option><option value="recent" disabled={!researchEnabled}>Recent data{researchEnabled ? "" : " · Setup needed"}</option></select><ChevronDown size={11} /></label>
+          <label className="mode-picker-wrap"><Layers3 size={14} /><select aria-label="Assistant mode" value={mode} onChange={(event) => changeMode(event.target.value as Mode)}><option value="chat">Standard chat</option><option value="research">Deep research{researchEnabled ? "" : " · Setup needed"}</option><option value="recent">Recent data{researchEnabled ? "" : " · Setup needed"}</option></select><ChevronDown size={11} /></label>
           <button type="button" className="composer-attach" onClick={() => setView("analytics")} title="Analyze a CSV or Excel file"><FileUp size={15} /><span>Data</span></button>
         </div>
         <div className="composer-submit-group">
