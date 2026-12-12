@@ -166,7 +166,7 @@ button:disabled { cursor: not-allowed; }
 .provider-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: #8580d9; box-shadow: 0 0 6px rgba(121,104,221,.35); }
 .provider-gemini { background: #4989e5; box-shadow: 0 0 6px rgba(72,137,229,.35); }
 .provider-groq { background: #dc7d4e; box-shadow: 0 0 6px rgba(220,125,78,.35); }
-.provider-mistral { background: #dcaf4b; box-shadow: 0 0 6px rgba(220,175,75,.35); }
+.provider-apivale { background: #dcaf4b; box-shadow: 0 0 6px rgba(220,175,75,.35); }
 .model-control-divider { width: 1px; height: 18px; background: var(--line); }
 .composer-tools-divider { height: 20px; width: 1px; background: #e8e7ef; }
 .mode-picker-wrap { display: inline-flex; align-items: center; gap: 5px; color: #858397; white-space: nowrap; }
@@ -1322,7 +1322,7 @@ textarea:focus-visible {
 
 .provider-gemini,
 .provider-groq,
-.provider-mistral {
+.provider-apivale {
   background: var(--brand);
   box-shadow: none;
 }

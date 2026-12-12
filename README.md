@@ -1,12 +1,12 @@
 # PilotX AI
 
-PilotX AI is a responsive multi-model assistant workspace for everyday chat, grounded web research, dataset exploration, and code assistance. It uses the Next.js App Router for both the web application and REST/SSE API, PostgreSQL with Drizzle ORM for persistent data, and server-side adapters for Gemini, Groq, Mistral, and Tavily.
+PilotX AI is a responsive multi-model assistant workspace for everyday chat, grounded web research, dataset exploration, and code assistance. It uses the Next.js App Router for both the web application and REST/SSE API, PostgreSQL with Drizzle ORM for persistent data, and server-side adapters for Gemini, Groq, APIVALE, and Tavily.
 
 > **Architecture note:** this repository was provided as a Next.js + PostgreSQL + Drizzle starter. The backend is implemented as modular Next.js Route Handlers (Node.js), not as a second Python/FastAPI service. This keeps deployment to one web service, keeps provider credentials server-only, and avoids duplicating database/auth logic. Python is not required to run this version.
 
 ## What is included
 
-- **Chat with Gemini, Groq, or Mistral** using server-only provider keys, environment-configured model allow-lists, streaming SSE, helpful provider errors, and Stop/Regenerate actions.
+- **Chat with Gemini, Groq, or APIVALE** using server-only provider keys, environment-configured model allow-lists, streaming SSE, helpful provider errors, and Stop/Regenerate actions.
 - **Guest access** with five AI prompts per persistent, random, HTTP-only guest cookie. The quota is reserved atomically in PostgreSQL and is shared by chat, research, coding, and natural-language dataset questions. Refreshing the page or opening another chat does not reset it.
 - **Authentication** with Argon2 password hashes, signed short-lived JWT access tokens, rotating database-backed refresh tokens in HTTP-only cookies, registration, login, refresh, logout, and the current-user endpoint.
 - **Saved conversations** with per-owner isolation, automatic first-prompt titles, search, rename, delete, bounded history reads, and guest-chat adoption when signing in or registering.
@@ -24,7 +24,7 @@ A provider key is required for AI generation. The application does **not** fabri
 - Tailwind CSS base setup plus custom responsive CSS
 - PostgreSQL, `pg`, Drizzle ORM, Drizzle Kit migrations
 - Argon2, `jose` JWT signing/verification, HTTP-only cookies
-- Gemini REST streaming API, Groq OpenAI-compatible Chat Completions, Mistral Chat Completions
+- Gemini REST streaming API, Groq and APIVALE OpenAI-compatible Chat Completions
 - Tavily Search API
 - Monaco Editor, Recharts, React Markdown, GFM, syntax highlighting, Lucide React, Framer Motion
 
@@ -152,11 +152,11 @@ Add any provider keys you have. They are read only by server code:
 ```dotenv
 GEMINI_API_KEY=...
 GROQ_API_KEY=...
-MISTRAL_API_KEY=...
+APIVALE_API_KEY=...
 TAVILY_API_KEY=...
 ```
 
-Keep one or more provider keys blank if you do not have them; those providers will be shown as unavailable. `GEMINI_MODEL`, `GROQ_MODEL`, and `MISTRAL_MODEL` set defaults. Optional `*_MODELS` values are comma-separated allow-lists, for example `GROQ_MODELS=llama-3.3-70b-versatile,another-model-id`. The configured default is included automatically.
+Keep one or more provider keys blank if you do not have them; those providers will be shown as unavailable. `GEMINI_MODEL`, `GROQ_MODEL`, and `APIVALE_MODEL` set defaults. APIVALE uses `APIVALE_BASE_URL` (defaults to `https://apivale.com/v1`) and an OpenAI-compatible Chat Completions endpoint. Optional `*_MODELS` values are comma-separated allow-lists, for example `GROQ_MODELS=llama-3.3-70b-versatile,another-model-id`. The configured default is included automatically.
 
 ### 5. Generate/apply the database migration
 
@@ -229,8 +229,9 @@ All endpoints are same-origin under `/api`; no separate CORS/API server is requi
    - `ACCESS_TOKEN_EXPIRE_MINUTES` (optional; default 15)
    - `REFRESH_TOKEN_EXPIRE_DAYS` (optional; default 7)
    - `GUEST_SESSION_EXPIRE_DAYS` (optional; default 30)
-   - any of `GEMINI_API_KEY`, `GROQ_API_KEY`, `MISTRAL_API_KEY`, `TAVILY_API_KEY`
-   - model variables as needed: `GEMINI_MODEL`, `GEMINI_MODELS`, `GROQ_MODEL`, `GROQ_MODELS`, `MISTRAL_MODEL`, `MISTRAL_MODELS`
+   - any of `GEMINI_API_KEY`, `GROQ_API_KEY`, `APIVALE_API_KEY`, `TAVILY_API_KEY`
+   - model variables as needed: `GEMINI_MODEL`, `GEMINI_MODELS`, `GROQ_MODEL`, `GROQ_MODELS`, `APIVALE_MODEL`, `APIVALE_MODELS`
+   - `APIVALE_BASE_URL` if using a non-default APIVALE API endpoint
    - `NEXT_PUBLIC_APP_URL` set to your final HTTPS site URL (informational/public only; no secrets)
 4. Apply migrations to the production database **before** routing traffic to a schema-changing release. From a trusted machine/CI job with the production URL set, run:
 
@@ -294,4 +295,4 @@ npm run build               # production build
 npm run start               # run the production build locally
 ```
 
-Provider references: [Gemini API](https://ai.google.dev/api/generate-content), [Groq Chat Completions](https://console.groq.com/docs/api-reference), [Mistral Chat Completions](https://docs.mistral.ai/api/), [Tavily Search](https://docs.tavily.com/api-reference/endpoint/search).
+Provider references: [Gemini API](https://ai.google.dev/api/generate-content), [Groq Chat Completions](https://console.groq.com/docs/api-reference), [Tavily Search](https://docs.tavily.com/api-reference/endpoint/search).
