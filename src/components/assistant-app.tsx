@@ -527,29 +527,40 @@ export function AssistantApp() {
 
           <div className={`main-content ${view === "chat" ? "conversation-screen" : ""}`}>
             {view === "home" && <div className="home-scroll">
-              <motion.section className="welcome-hero" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: "easeOut" }}>
-                <div className="hero-eyebrow"><span className="hero-eyebrow-dot" /><span>YOUR THOUGHT PARTNER</span><span className="hero-eyebrow-line" /></div>
+              <section className="welcome-hero">
+                <div className="hero-eyebrow"><span className="hero-eyebrow-dot" /><span>PILOTX AI SEARCH</span></div>
                 <p className="welcome-line">Nice to see you, <strong>{user?.username || "there"}</strong></p>
                 <h1>What do you want<br className="desktop-break" /> <span>to know?</span></h1>
-                <p className="hero-description">One curious question can take you somewhere new.<br className="desktop-break" /> Explore ideas, find clarity, and make your next move.</p>
-                <div className="hero-orbit" aria-hidden="true"><span className="orbit-ring orbit-ring-one" /><span className="orbit-ring orbit-ring-two" /><span className="orbit-core"><Sparkles size={22} /></span><i className="orbit-star orbit-star-one" /><i className="orbit-star orbit-star-two" /></div>
-              </motion.section>
-              <motion.div className="hero-composer-area" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.1 }}>
+                <p className="hero-description">Ask a question, explore a topic, or make sense of something new.</p>
+              </section>
+              <div className="hero-composer-area">
                 {renderComposer(true)}
-                <div className="composer-helper"><span>Press <kbd>Enter</kbd> to send · <kbd>Shift + Enter</kbd> for a new line</span><span className="context-note"><ShieldCheck size={12} /> Private, by design</span></div>
-              </motion.div>
+                <div className="composer-helper"><span>Press <kbd>Enter</kbd> to send · <kbd>Shift + Enter</kbd> for a new line</span><span className="context-note"><ShieldCheck size={14} /> Private, by design</span></div>
+              </div>
+              <div className="prompt-suggestions" aria-label="Example prompts">
+                <span>Try asking</span>
+                {[
+                  "Explain a complex idea simply",
+                  "Compare two options for me",
+                  "Help me plan a project",
+                ].map((prompt) => (
+                  <button key={prompt} type="button" onClick={() => { setInput(prompt); composerRef.current?.focus(); }}>
+                    {prompt}
+                  </button>
+                ))}
+              </div>
               <section className="feature-section">
                 <div className="feature-section-heading"><div><p className="eyebrow">PICK A DIRECTION</p><h2>More than a chat box</h2></div><span className="feature-caption">A workspace for every kind of question</span></div>
                 <div className="feature-grid">
-                  <motion.button type="button" className={`feature-card feature-research ${!researchEnabled ? "feature-unavailable" : ""}`} whileHover={{ y: -3 }} whileTap={{ scale: 0.99 }} onClick={() => changeMode("research")}>
+                  <button type="button" className={`feature-card feature-research ${!researchEnabled ? "feature-unavailable" : ""}`} onClick={() => changeMode("research")}>
                     <span className="feature-icon feature-icon-research"><Compass size={19} /></span><span className="feature-card-copy"><strong>Deep research</strong><span>Explore complex questions across multiple sources.</span></span><span className="feature-card-arrow"><ChevronRight size={16} /></span><span className="feature-tag">{researchEnabled ? "CITED REPORTS" : "TAVILY SETUP NEEDED"}</span>
-                  </motion.button>
-                  <motion.button type="button" className="feature-card feature-analytics" whileHover={{ y: -3 }} whileTap={{ scale: 0.99 }} onClick={() => setView("analytics")}>
+                  </button>
+                  <button type="button" className="feature-card feature-analytics" onClick={() => setView("analytics")}>
                     <span className="feature-icon feature-icon-analytics"><BarChart3 size={19} /></span><span className="feature-card-copy"><strong>Analytics data</strong><span>Upload a spreadsheet and uncover its story.</span></span><span className="feature-card-arrow"><ChevronRight size={16} /></span><span className="feature-tag">CSV · EXCEL · 5 MB MAX</span>
-                  </motion.button>
-                  <motion.button type="button" className={`feature-card feature-recent ${!researchEnabled ? "feature-unavailable" : ""}`} whileHover={{ y: -3 }} whileTap={{ scale: 0.99 }} onClick={() => changeMode("recent")}>
+                  </button>
+                  <button type="button" className={`feature-card feature-recent ${!researchEnabled ? "feature-unavailable" : ""}`} onClick={() => changeMode("recent")}>
                     <span className="feature-icon feature-icon-recent"><Globe2 size={19} /></span><span className="feature-card-copy"><strong>Recent data</strong><span>Search live coverage and the latest developments.</span></span><span className="feature-card-arrow"><ChevronRight size={16} /></span><span className="feature-tag">{researchEnabled ? "LIVE WEB SEARCH" : "TAVILY SETUP NEEDED"}</span>
-                  </motion.button>
+                  </button>
                 </div>
                 <button type="button" className="coding-shortcut" onClick={() => setView("coding")}><span className="coding-shortcut-icon"><Code2 size={17} /></span><span><strong>Building something?</strong><small>Open the Coding Assistant for generation, debugging, and safe previews.</small></span><span className="coding-shortcut-go">Open workspace <ChevronRight size={14} /></span></button>
               </section>
