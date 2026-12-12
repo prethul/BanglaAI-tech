@@ -227,7 +227,7 @@ button:disabled { cursor: not-allowed; }
 .chat-title-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: #8171e1; box-shadow: 0 0 0 4px rgba(129,113,225,.1); }
 .chat-conversation-header h1 { overflow: hidden; max-width: 54vw; margin: 3px 0 0; color: #38384d; font-size: 13px; font-weight: 620; text-overflow: ellipsis; white-space: nowrap; }
 .chat-conversation-header .model-control { background: rgba(255,255,255,.77); }
-.message-list { width: min(100%, 900px); min-height: 0; flex: 1; overflow-y: auto; margin: 0 auto; padding: 30px 28px 36px; scrollbar-width: thin; scrollbar-color: #d1d0de transparent; }
+.message-list { width: min(100%, 856px); min-height: 0; flex: 1; overflow-y: auto; margin: 0 auto; padding: 30px 28px 42px; scrollbar-width: thin; scrollbar-color: #d1d0de transparent; }
 .message-row { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 28px; }
 .message-avatar { display: grid; place-items: center; flex: 0 0 29px; width: 29px; height: 29px; border-radius: 10px; font-size: 10px; font-weight: 720; }
 .assistant-message-avatar { color: white; background: linear-gradient(145deg,#8878ea,#6353ca); box-shadow: 0 4px 10px rgba(96,78,194,.18); }
@@ -1837,8 +1837,9 @@ textarea:focus-visible {
 }
 
 .chat-composer-dock {
-  width: min(100%, 920px);
-  padding: 0 32px 17px;
+  width: min(100%, 768px);
+  margin: 0 auto;
+  padding: 0 0 8px;
 }
 
 .composer-docked {
@@ -3459,7 +3460,7 @@ textarea:focus-visible {
   }
 
   .chat-composer-dock {
-    padding: 0 10px 9px;
+    padding: 0 12px 6px;
   }
 
   .composer-docked {

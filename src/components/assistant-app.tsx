@@ -183,6 +183,12 @@ export function AssistantApp() {
     messagesEndRef.current?.scrollIntoView({ behavior: pending ? "smooth" : "auto", block: "end" });
   }, [messages, pending]);
   useEffect(() => {
+    const textarea = composerRef.current;
+    if (!textarea) return;
+    textarea.style.height = "auto";
+    textarea.style.height = `${Math.min(textarea.scrollHeight, view === "chat" ? 180 : 220)}px`;
+  }, [input, view]);
+  useEffect(() => {
     if (!toast) return;
     const timer = window.setTimeout(() => setToast(""), 4300);
     return () => window.clearTimeout(timer);
@@ -484,7 +490,7 @@ export function AssistantApp() {
   const renderComposer = (hero = false) => (
     <form className={`composer-card ${hero ? "composer-hero" : "composer-docked"} ${mode !== "chat" ? "composer-has-mode" : ""}`} onSubmit={(event) => void handleSend(event)}>
       {mode !== "chat" && <div className="active-mode-strip"><span className="mode-strip-icon">{mode === "research" ? <Compass size={14} /> : <Clock3 size={14} />}</span><span>{mode === "research" ? "Deep Research" : "Recent Data"}</span><span className="mode-strip-desc">{mode === "research" ? "Multi-source report with clickable citations" : "Live web search for the latest information"}</span><button type="button" onClick={() => setMode("chat")} aria-label="Clear mode"><X size={14} /></button></div>}
-      <textarea ref={hero ? composerRef : undefined} value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={onComposerKeyDown} maxLength={12000} rows={hero ? 2 : 1} placeholder={mode === "research" ? "What would you like to research in depth?" : mode === "recent" ? "What current information are you looking for?" : "Ask anything — PilotX is ready to think with you…"} aria-label="Message PilotX AI" disabled={pending} />
+      <textarea ref={composerRef} value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={onComposerKeyDown} maxLength={12000} rows={hero ? 2 : 1} placeholder={mode === "research" ? "What would you like to research in depth?" : mode === "recent" ? "What current information are you looking for?" : "Ask anything — PilotX is ready to think with you…"} aria-label="Message PilotX AI" disabled={pending} />
       <div className="composer-bottom">
         <div className="composer-tools">
           <ModelControl providers={providers} provider={provider} model={model} onProviderChange={changeProvider} onModelChange={setModel} compact />
