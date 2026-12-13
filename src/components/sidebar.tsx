@@ -57,7 +57,7 @@ export function Sidebar({
           <button type="button" className={`sidebar-nav-link ${view === "settings" ? "selected" : ""}`} onClick={() => { onOpenSettings(); closeIfMobile(); }}><span className="nav-icon"><Settings2 size={16} /></span><span>Settings</span></button>
           <div className="sidebar-divider" />
           {user ? <div className="sidebar-profile"><span className="profile-avatar">{user.username.slice(0, 1).toUpperCase()}</span><div className="profile-copy"><strong>{user.username}</strong><span>{user.email}</span></div><button type="button" className="profile-action" onClick={onLogout} aria-label="Sign out"><LogOut size={15} /></button></div> : <div className="guest-profile"><span className="guest-avatar"><Sparkles size={15} /></span><div className="guest-profile-copy"><strong>Guest workspace</strong><span>{remainingPrompts === null ? "Sign in for saved history" : `${remainingPrompts} free prompt${remainingPrompts === 1 ? "" : "s"} left`}</span></div><button type="button" className="guest-signin" onClick={() => { onLogin(); closeIfMobile(); }} aria-label="Sign in"><LogIn size={15} /></button></div>}
-          <div className="privacy-note"><span className="privacy-dot" />Private by design</div>
+          
         </div>
       </aside>
     </>
