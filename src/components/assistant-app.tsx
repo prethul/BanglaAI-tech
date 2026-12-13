@@ -164,11 +164,29 @@ export function AssistantApp() {
   }, [loadConversations, loadSession]);
 
   useEffect(() => {
-    const query = window.matchMedia("(max-width: 820px)");
+    const query = window.matchMedia("(max-width: 767px)");
     const update = () => setIsMobile(query.matches);
     update();
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
+  }, []);
+  useEffect(() => {
+    const visualViewport = window.visualViewport;
+    const updateViewportHeight = () => {
+      const height = Math.min(visualViewport?.height ?? window.innerHeight, window.innerHeight);
+      document.documentElement.style.setProperty(
+        "--app-viewport-height",
+        `${height}px`,
+      );
+    };
+    updateViewportHeight();
+    window.addEventListener("resize", updateViewportHeight);
+    visualViewport?.addEventListener("resize", updateViewportHeight);
+    return () => {
+      window.removeEventListener("resize", updateViewportHeight);
+      visualViewport?.removeEventListener("resize", updateViewportHeight);
+      document.documentElement.style.removeProperty("--app-viewport-height");
+    };
   }, []);
 
   useEffect(() => {
