@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { ArrowLeft, BarChart3, CheckCircle2, FileSpreadsheet, FileUp, LoaderCircle, MessageSquareText, Sparkles, X } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { PilotMarkdown } from "@/components/pilot-markdown";
+import { ProviderSelector } from "@/components/provider-selector";
 import type { ProviderInfo } from "@/lib/ai/providers";
 
 type DatasetColumn = { name: string; type: string; missing: number; unique: number; numericStats?: { min: number; max: number; mean: number; median: number } };
@@ -98,9 +99,7 @@ export function AnalyticsWorkspace({
           <div><p className="eyebrow">PILOTX WORKSPACE</p><h1>Analytics data</h1></div>
         </div>
         <div className="workspace-model-controls">
-          <select value={provider} onChange={(event) => onProviderChange(event.target.value)} aria-label="AI provider">
-            {providers.map((item) => <option key={item.id} value={item.id} disabled={!item.enabled}>{item.name}{item.enabled ? "" : " · Not configured"}</option>)}
-          </select>
+          <ProviderSelector providers={providers} provider={provider} onProviderChange={onProviderChange} />
           <select value={model} onChange={(event) => onModelChange(event.target.value)} aria-label="AI model">
             {availableModels.map((item) => <option key={item} value={item}>{item}</option>)}
           </select>

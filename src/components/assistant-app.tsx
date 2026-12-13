@@ -12,6 +12,7 @@ import { AnalyticsWorkspace } from "@/components/analytics-workspace";
 import { AuthModal } from "@/components/auth-modal";
 import { CodingWorkspace } from "@/components/coding-workspace";
 import { PilotMarkdown } from "@/components/pilot-markdown";
+import { ProviderSelector } from "@/components/provider-selector";
 import { Sidebar } from "@/components/sidebar";
 import type { ProviderInfo } from "@/lib/ai/providers";
 
@@ -49,7 +50,7 @@ function ModelControl({
   const selected = providers.find((item) => item.id === provider);
   return (
     <div className={`model-control ${compact ? "model-control-compact" : ""}`}>
-      <label className="model-provider-select"><span className={`provider-dot provider-${provider}`} /><select aria-label="AI provider" value={provider} onChange={(event) => onProviderChange(event.target.value)}>{providers.map((item) => <option key={item.id} value={item.id} disabled={!item.enabled}>{item.name}{item.enabled ? "" : " · Add API key"}</option>)}</select><ChevronDown size={12} /></label>
+      <ProviderSelector providers={providers} provider={provider} onProviderChange={onProviderChange} />
       <span className="model-control-divider" />
       <label className="model-name-select"><span className="sr-only">AI model</span><select aria-label="AI model" value={model} onChange={(event) => onModelChange(event.target.value)}>{(selected?.models || []).map((item) => <option key={item} value={item}>{item}</option>)}</select><ChevronDown size={12} /></label>
     </div>
