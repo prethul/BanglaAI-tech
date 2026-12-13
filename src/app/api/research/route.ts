@@ -119,7 +119,7 @@ export async function POST(request: Request) {
     const report = sources.length
       ? await completeAI(provider, model, [
           { role: "system", content: [
-            mode === "research" ? "You are PilotX AI's research analyst. Synthesize evidence from the supplied search results into a structured, readable report with a short executive summary, key findings, nuanced comparison, uncertainty/limitations, and conclusion." : "You are PilotX AI's current-events analyst. Summarize the most recent information from the supplied search results, noting publication dates and distinguishing publication date from event date when possible.",
+            mode === "research" ? "You are BanglaAI's research analyst. Synthesize evidence from the supplied search results into a structured, readable report with a short executive summary, key findings, nuanced comparison, uncertainty/limitations, and conclusion." : "You are BanglaAI's current-events analyst. Summarize the most recent information from the supplied search results, noting publication dates and distinguishing publication date from event date when possible.",
             "Use only the source material provided. Cite factual claims with bracket references such as [1] that match the numbered sources below. Never create source names, URLs, dates, or facts that are not present. Clearly state when evidence is limited or sources disagree. Do not reveal hidden reasoning.",
           ].join(" ") },
           { role: "user", content: `Question: ${question}\n\nVerified web search results (numbered):\n${sources.map((source, index) => `[${index + 1}] ${source.title}\nURL: ${source.url}\nPublished date: ${source.publishedDate || "not provided"}\nSearch excerpt: ${source.content}`).join("\n\n")}` },

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import {
@@ -39,7 +40,7 @@ function makeId() {
 }
 
 function providerLabel(provider: string | undefined, providers: ProviderInfo[]) {
-  return providers.find((item) => item.id === provider)?.name || provider || "PilotX AI";
+  return providers.find((item) => item.id === provider)?.name || provider || "BanglaAI";
 }
 
 function ModelControl({
@@ -155,7 +156,7 @@ export function AssistantApp() {
         }
         await loadConversations();
       } catch {
-        if (mounted) setToast("PilotX couldn't reach the server. Check your database and environment settings.");
+        if (mounted) setToast("BanglaAI couldn't reach the server. Check your database and environment settings.");
       } finally {
         if (mounted) setReady(true);
       }
@@ -290,7 +291,7 @@ export function AssistantApp() {
     setUser(signedInUser);
     setGuestRemaining(null);
     setAuthOpen(false);
-    setToast(`Welcome to PilotX, ${signedInUser.username}.`);
+    setToast(`Welcome to BanglaAI, ${signedInUser.username}.`);
     await loadConversations();
   };
 
@@ -511,7 +512,7 @@ export function AssistantApp() {
   const renderComposer = (hero = false) => (
     <form className={`composer-card ${hero ? "composer-hero" : "composer-docked"} ${mode !== "chat" ? "composer-has-mode" : ""}`} onSubmit={(event) => void handleSend(event)}>
       {mode !== "chat" && <div className="active-mode-strip"><span className="mode-strip-icon">{mode === "research" ? <Compass size={14} /> : <Clock3 size={14} />}</span><span>{mode === "research" ? "Deep Research" : "Recent Data"}</span><span className="mode-strip-desc">{mode === "research" ? "Multi-source report with clickable citations" : "Live web search for the latest information"}</span><button type="button" onClick={() => setMode("chat")} aria-label="Clear mode"><X size={14} /></button></div>}
-      <textarea ref={composerRef} value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={onComposerKeyDown} maxLength={12000} rows={hero ? 2 : 1} placeholder={mode === "research" ? "What would you like to research in depth?" : mode === "recent" ? "What current information are you looking for?" : "Ask anything — PilotX is ready to think with you…"} aria-label="Message PilotX AI" disabled={pending} />
+      <textarea ref={composerRef} value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={onComposerKeyDown} maxLength={12000} rows={hero ? 2 : 1} placeholder={mode === "research" ? "What would you like to research in depth?" : mode === "recent" ? "What current information are you looking for?" : "Ask anything — BanglaAI is ready to think with you…"} aria-label="Message BanglaAI" disabled={pending} />
       <div className="composer-bottom">
         <div className="composer-tools">
           <ModelControl providers={providers} provider={provider} model={model} onProviderChange={changeProvider} onModelChange={setModel} compact />
@@ -529,7 +530,7 @@ export function AssistantApp() {
   );
 
   if (!ready) {
-    return <div className="pilotx-loading"><div className="brand-icon"><Sparkles size={19} /></div><div className="loading-dots"><i /><i /><i /></div><span>Preparing your PilotX workspace…</span></div>;
+    return <div className="pilotx-loading"><div className="brand-icon"><Image src="/banglaai-mark.svg" width={36} height={36} alt="" /></div><div className="loading-dots"><i /><i /><i /></div><span>Preparing your BanglaAI workspace…</span></div>;
   }
 
   return (
@@ -548,7 +549,7 @@ export function AssistantApp() {
             <div className="topbar-left">
               <button type="button" className="icon-button desktop-sidebar-toggle" aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"} onClick={() => setSidebarOpen((open) => !open)}>{sidebarOpen ? <PanelLeftClose size={18} /> : <PanelLeftOpen size={18} />}</button>
               <button type="button" className="icon-button mobile-menu-button" aria-label="Open sidebar" onClick={() => setMobileSidebarOpen(true)}><Menu size={19} /></button>
-              <div className="topbar-breadcrumb"><span className="breadcrumb-primary">{view === "home" || view === "chat" ? "Workspace" : "PilotX workspace"}</span>{(view !== "home" && view !== "chat") && <><ChevronRight size={13} /><span>{currentHeading}</span></>}</div>
+              <div className="topbar-breadcrumb"><span className="breadcrumb-primary">{view === "home" || view === "chat" ? "Workspace" : "BanglaAI workspace"}</span>{(view !== "home" && view !== "chat") && <><ChevronRight size={13} /><span>{currentHeading}</span></>}</div>
             </div>
             <div className="topbar-right"><span className="system-status"><i />{enabledProviderCount ? "Models ready" : "Setup needed"}</span><button type="button" className="theme-toggle" title={theme === "light" ? "Switch to dark theme" : "Switch to light theme"} onClick={() => setTheme((current) => current === "light" ? "dark" : "light")}>{theme === "light" ? <Moon size={15} /> : <Sun size={15} />}</button>{user ? <button type="button" className="topbar-user" onClick={() => setView("settings")} title={user.email}><span>{user.username.slice(0, 1).toUpperCase()}</span><b>{user.username.split(" ")[0]}</b></button> : <button type="button" className="topbar-signin" onClick={() => showSignIn("login")}>Sign in <ChevronRight size={13} /></button>}</div>
           </header>
@@ -556,10 +557,10 @@ export function AssistantApp() {
           <div className={`main-content ${view === "chat" ? "conversation-screen" : ""}`}>
             {view === "home" && <div className="home-scroll">
               <section className="welcome-hero">
-                <div className="hero-eyebrow"><span className="hero-eyebrow-dot" /><span>PILOTX AI SEARCH</span></div>
+                <div className="hero-eyebrow"><span className="hero-eyebrow-dot" /><span>BANGLAAI · INTELLIGENCE WITHOUT LIMITS</span></div>
                 <p className="welcome-line">Nice to see you, <strong>{user?.username || "there"}</strong></p>
-                <h1>What do you want<br className="desktop-break" /> <span>to know?</span></h1>
-                <p className="hero-description">Ask a question, explore a topic, or make sense of something new.</p>
+                <h1>Welcome to<br className="desktop-break" /> <span>BanglaAI</span></h1>
+                <p className="hero-description" lang="bn">আপনার চিন্তা, AI-এর শক্তিতে।</p>
               </section>
               <div className="hero-composer-area">
                 {renderComposer(true)}
@@ -577,7 +578,7 @@ export function AssistantApp() {
                   </button>
                 ))}
               </div>
-              <div className="home-footer"><span>Thoughtful intelligence, at your pace.</span><span>{user ? "Your conversations are saved to your account" : `${guestRemaining ?? 5} of 5 guest prompts remaining`}</span></div>
+              <div className="home-footer"><span lang="bn">বাংলা প্রযুক্তি, বিশ্বমানের বুদ্ধিমত্তা।</span><span>{user ? "Your conversations are saved to your account" : `${guestRemaining ?? 5} of 5 guest prompts remaining`}</span></div>
             </div>}
 
             {view === "chat" && <div className="chat-workspace">
@@ -589,7 +590,7 @@ export function AssistantApp() {
                   return <article key={message.id} className={`message-row ${message.role === "user" ? "message-user" : "message-assistant"} ${message.isError ? "message-error" : ""}`}>
                     <span className={`message-avatar ${message.role === "user" ? "user-message-avatar" : "assistant-message-avatar"}`}>{message.role === "user" ? (user?.username.slice(0, 1).toUpperCase() || "Y") : <Sparkles size={15} />}</span>
                     <div className="message-main">
-                      <div className="message-heading"><div><strong>{message.role === "user" ? user?.username || "You" : "PilotX"}</strong>{message.role === "assistant" && message.provider && <span className="message-model-pill">{providerLabel(message.provider, providers)} · {message.model}</span>}</div><time>{shortDate(message.createdAt)}</time></div>
+                      <div className="message-heading"><div><strong>{message.role === "user" ? user?.username || "You" : "BanglaAI"}</strong>{message.role === "assistant" && message.provider && <span className="message-model-pill">{providerLabel(message.provider, providers)} · {message.model}</span>}</div><time>{shortDate(message.createdAt)}</time></div>
                       <div className={`message-content ${isPending ? "message-thinking" : ""}`}>{isPending ? <span className="thinking-indicator"><i /><i /><i /> Preparing a response</span> : message.role === "assistant" && !message.isError ? <PilotMarkdown content={message.content} /> : <p className="plain-message">{message.content}</p>}</div>
                       {message.sources?.length ? <div className="source-cards"><span className="source-cards-title">SOURCES FROM LIVE SEARCH</span>{message.sources.map((source, sourceIndex) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer noopener" className="source-card"><span className="source-number">{source.number || sourceIndex + 1}</span><span><strong>{source.title}</strong><small>{source.publishedDate ? `Published ${source.publishedDate}` : new URL(source.url).hostname}</small></span><ChevronRight size={13} /></a>)}</div> : null}
                       {message.role === "assistant" && message.content && !message.isError && <div className="message-actions"><button type="button" onClick={() => void copyMessage(message)}>{copiedMessageId === message.id ? <Check size={13} /> : <Copy size={13} />}{copiedMessageId === message.id ? "Copied" : "Copy"}</button>{index === lastAssistantIndex && !pending && <button type="button" onClick={() => { const latestUser = [...messages].slice(0, index).reverse().find((item) => item.role === "user"); if (latestUser) void handleSend(undefined, { regenerate: true, content: latestUser.content }); }}><Activity size={13} /> Regenerate</button>}</div>}
@@ -598,16 +599,16 @@ export function AssistantApp() {
                 })}
                 <div ref={messagesEndRef} />
               </div>
-              <div className="chat-composer-dock">{renderComposer(false)}<div className="dock-footnote">PilotX can make mistakes. Verify important details, especially in sourced reports.</div></div>
+              <div className="chat-composer-dock">{renderComposer(false)}<div className="dock-footnote">BanglaAI can make mistakes. Verify important details, especially in sourced reports.</div></div>
             </div>}
 
             {view === "coding" && <CodingWorkspace providers={providers} provider={provider} model={model} onProviderChange={changeProvider} onModelChange={setModel} onBack={() => setView(activeId ? "chat" : "home")} onQuota={updateQuota} onLimit={handleGuestLimit} />}
             {view === "analytics" && <AnalyticsWorkspace providers={providers} provider={provider} model={model} onProviderChange={changeProvider} onModelChange={setModel} onBack={() => setView(activeId ? "chat" : "home")} onQuota={updateQuota} onLimit={handleGuestLimit} />}
             <ImageGenerationWorkspace visible={view === "images"} />
             {view === "settings" && <section className="settings-page">
-              <div className="settings-heading"><p className="eyebrow">PILOTX PREFERENCES</p><h1>Settings</h1><p>Make your workspace feel like yours.</p></div>
+              <div className="settings-heading"><p className="eyebrow">BANGLAAI PREFERENCES</p><h1>Settings</h1><p>Make your workspace feel like yours.</p></div>
               <div className="settings-grid">
-                <div className="settings-card profile-settings-card"><span className="settings-card-icon"><ShieldCheck size={18} /></span><div><p className="eyebrow">ACCOUNT</p><h2>{user ? "Your profile" : "Guest workspace"}</h2><p>{user ? "Your profile is securely stored with PilotX." : "Sign in to save conversations and sync your account."}</p></div>{user ? <div className="settings-profile"><span>{user.username.slice(0, 1).toUpperCase()}</span><div><strong>{user.username}</strong><small>{user.email}</small></div></div> : <button type="button" className="button-primary" onClick={() => showSignIn("register")}>Create account</button>}</div>
+                <div className="settings-card profile-settings-card"><span className="settings-card-icon"><ShieldCheck size={18} /></span><div><p className="eyebrow">ACCOUNT</p><h2>{user ? "Your profile" : "Guest workspace"}</h2><p>{user ? "Your profile is securely stored with BanglaAI." : "Sign in to save conversations and sync your account."}</p></div>{user ? <div className="settings-profile"><span>{user.username.slice(0, 1).toUpperCase()}</span><div><strong>{user.username}</strong><small>{user.email}</small></div></div> : <button type="button" className="button-primary" onClick={() => showSignIn("register")}>Create account</button>}</div>
                 <div className="settings-card"><span className="settings-card-icon theme-settings-icon">{theme === "light" ? <Sun size={18} /> : <Moon size={18} />}</span><div><p className="eyebrow">APPEARANCE</p><h2>Color theme</h2><p>Choose a comfortable look for your studio.</p></div><div className="theme-choice-row"><button type="button" className={theme === "light" ? "theme-choice active" : "theme-choice"} onClick={() => setTheme("light")}><Sun size={15} />Light</button><button type="button" className={theme === "dark" ? "theme-choice active" : "theme-choice"} onClick={() => setTheme("dark")}><Moon size={15} />Dark</button></div></div>
                 <div className="settings-card model-settings-card"><span className="settings-card-icon model-settings-icon"><Layers3 size={18} /></span><div><p className="eyebrow">DEFAULT MODEL</p><h2>Choose your thinking partner</h2><p>Use this provider and model for new requests. Keys are held securely on the server.</p></div><ModelControl providers={providers} provider={provider} model={model} onProviderChange={changeProvider} onModelChange={setModel} /></div>
                 <div className="settings-card privacy-settings-card"><span className="settings-card-icon privacy-settings-icon"><LockShieldIcon /></span><div><p className="eyebrow">PRIVACY &amp; MEMORY</p><h2>Conversation context</h2><p>Chat uses the latest 18 messages and a rolling, database-backed recap for long conversations. Chats are isolated to their owner and deleted with their messages.</p></div><span className="memory-label"><i /> PostgreSQL-backed</span></div>

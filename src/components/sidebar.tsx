@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useMemo, useState } from "react";
 import { BarChart3, Code2, ImagePlus, LogIn, LogOut, MessageSquare, MoreHorizontal, Pencil, Plus, Search, Settings2, Sparkles, Trash2, X } from "lucide-react";
 
@@ -42,7 +43,7 @@ export function Sidebar({
       {mobile && open && <button className="sidebar-backdrop" type="button" aria-label="Close navigation" onClick={onClose} />}
       <aside className={`sidebar ${mobile ? "sidebar-mobile" : ""} ${open ? "sidebar-open" : "sidebar-collapsed"}`} aria-label="Main navigation">
         <div className="sidebar-top">
-          <button type="button" className="brand-lockup" onClick={onNewChat} aria-label="PilotX AI home"><span className="brand-icon"><Sparkles size={19} strokeWidth={2.2} /></span><span><strong>PilotX</strong><small>AI STUDIO</small></span></button>
+          <button type="button" className="brand-lockup" onClick={onNewChat} aria-label="BanglaAI home"><span className="brand-icon"><Image src="/banglaai-mark.svg" width={36} height={36} alt="" /></span><span><strong>BanglaAI</strong><small>by BanglaAI Tech</small></span></button>
           {mobile && <button type="button" className="icon-button sidebar-close" aria-label="Close sidebar" onClick={onClose}><X size={18} /></button>}
           <button type="button" className="new-chat-button" onClick={() => { onNewChat(); closeIfMobile(); }}><Plus size={17} /><span>New chat</span><kbd>⌘ K</kbd></button>
           <button type="button" className={`sidebar-nav-link ${view === "home" || view === "chat" ? "selected" : ""}`} onClick={() => { onOpenChat(); closeIfMobile(); }}><span className="nav-icon"><MessageSquare size={16} /></span><span>AI Chat</span></button>

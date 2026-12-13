@@ -134,8 +134,8 @@ export function ImageGenerationWorkspace({ visible }: { visible: boolean }) {
     >
       <header className="image-generation-header">
         <div>
-          <p className="eyebrow">POLLINATIONS IMAGE WORKSPACE</p>
-          <h1>Create Images with AI</h1>
+          <p className="eyebrow">BANGLAAI IMAGE STUDIO</p>
+          <h1>Create images with BanglaAI</h1>
           <p className="image-generation-subtitle">Turn your imagination into stunning visuals.</p>
         </div>
         <span className="image-provider-badge"><Sparkles size={14} /> Pollinations only</span>
@@ -212,7 +212,7 @@ export function ImageGenerationWorkspace({ visible }: { visible: boolean }) {
                       <time dateTime={new Date(image.createdAt).toISOString()}>{new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(image.createdAt)}</time>
                     </div>
                     <div className="generated-image-actions">
-                      <a className="button-secondary" href={image.src} download={`pilotx-image-${image.id.slice(0, 8)}.${imageExtension(image.contentType)}`}>
+                      <a className="button-secondary" href={image.src} download={`banglaai-image-${image.id.slice(0, 8)}.${imageExtension(image.contentType)}`}>
                         <ArrowDownToLine size={14} /> Download
                       </a>
                       <button type="button" className="button-secondary" onClick={() => void generate(image.prompt, image.aspectRatio, image.enhanced)} disabled={status.kind === "loading"}>

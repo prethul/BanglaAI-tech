@@ -1,6 +1,6 @@
-# PilotX AI
+# BanglaAI
 
-PilotX AI is a responsive multi-model assistant workspace for everyday chat, Pollinations image generation, grounded web research, dataset exploration, and code assistance. It uses the Next.js App Router for both the web application and REST/SSE API, PostgreSQL with Drizzle ORM for persistent data, and server-side adapters for Gemini, Groq, APIVALE, Mistral, Pollinations, and Tavily.
+BanglaAI by BanglaAI Tech is a responsive multi-model assistant workspace for everyday chat, Pollinations image generation, grounded web research, dataset exploration, and code assistance. It uses the Next.js App Router for both the web application and REST/SSE API, PostgreSQL with Drizzle ORM for persistent data, and server-side adapters for Gemini, Groq, APIVALE, Mistral, Pollinations, and Tavily.
 
 > **Architecture note:** this repository was provided as a Next.js + PostgreSQL + Drizzle starter. The backend is implemented as modular Next.js Route Handlers (Node.js), not as a second Python/FastAPI service. This keeps deployment to one web service, keeps provider credentials server-only, and avoids duplicating database/auth logic. Python is not required to run this version.
 

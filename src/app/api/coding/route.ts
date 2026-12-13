@@ -53,7 +53,7 @@ export async function POST(request: Request) {
       "Respond with these concise Markdown sections: Understanding, Solution (include complete code in a fenced block tagged with the language), Explanation, Notes. For fix/explain, preserve the user's intended behavior. Never claim the code was executed. Do not execute or request execution of user code.",
     ].filter(Boolean).join("\n\n");
     const answer = await completeAI(provider, model, [
-      { role: "system", content: `You are PilotX AI's coding assistant for beginner and intermediate developers. Be careful, explain changes plainly, and return safe, maintainable ${language} code. Do not expose hidden reasoning.` },
+      { role: "system", content: `You are BanglaAI's coding assistant for beginner and intermediate developers. Be careful, explain changes plainly, and return safe, maintainable ${language} code. Do not expose hidden reasoning.` },
       { role: "user", content: instructions },
     ]);
     return NextResponse.json({ answer, language, action, remainingPrompts });

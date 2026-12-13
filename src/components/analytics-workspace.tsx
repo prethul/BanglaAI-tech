@@ -96,7 +96,7 @@ export function AnalyticsWorkspace({
         <div className="workspace-heading">
           <button type="button" className="icon-button workspace-back" onClick={onBack} aria-label="Back to chat"><ArrowLeft size={18} /></button>
           <span className="workspace-heading-icon analytics-icon"><BarChart3 size={19} /></span>
-          <div><p className="eyebrow">PILOTX WORKSPACE</p><h1>Analytics data</h1></div>
+          <div><p className="eyebrow">BANGLAAI WORKSPACE</p><h1>Analytics data</h1></div>
         </div>
         <div className="workspace-model-controls">
           <ProviderSelector providers={providers} provider={provider} onProviderChange={onProviderChange} />
@@ -113,7 +113,7 @@ export function AnalyticsWorkspace({
               <input id="dataset-upload" className="visually-hidden" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(event) => { const selected = event.target.files?.[0]; if (selected && acceptsFile(selected)) void analyzeFile(selected); else if (selected) setError("Choose a CSV or XLSX file."); }} />
               <div className="upload-illustration"><FileSpreadsheet size={25} /></div>
               <h2>Bring your data into focus</h2>
-              <p>Drop a CSV or XLSX file here. PilotX will profile the real data, then help you explore it in plain language.</p>
+              <p>Drop a CSV or XLSX file here. BanglaAI will profile the real data, then help you explore it in plain language.</p>
               <label htmlFor="dataset-upload" className="button-primary upload-button"><FileUp size={16} /> Choose a file</label>
               <span className="upload-footnote">CSV · XLSX · Up to 5 MB · Processed in memory</span>
             </div>
@@ -152,7 +152,7 @@ export function AnalyticsWorkspace({
           </form>
         </aside>
       </div>
-      <div className="workspace-footer"><span>Dataset analysis runs on the server for this request only</span><button type="button" onClick={onBack}><ArrowLeft size={13} /> Return to PilotX</button></div>
+      <div className="workspace-footer"><span>Dataset analysis runs on the server for this request only</span><button type="button" onClick={onBack}><ArrowLeft size={13} /> Return to BanglaAI</button></div>
     </section>
   );
 }

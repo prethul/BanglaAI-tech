@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     const headers = new Headers({
       "content-type": image.contentType,
       "cache-control": "no-store",
-      "content-disposition": "inline; filename=\"pilotx-generated-image\"",
+      "content-disposition": "inline; filename=\"banglaai-generated-image\"",
       "x-image-model": image.model,
       "x-image-seed": String(image.seed),
       "x-image-aspect-ratio": aspectRatio,
