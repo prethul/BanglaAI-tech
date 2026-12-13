@@ -1,11 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BarChart3, Code2, LogIn, LogOut, MessageSquare, MoreHorizontal, Pencil, Plus, Search, Settings2, Sparkles, Trash2, X } from "lucide-react";
+import { BarChart3, Code2, ImagePlus, LogIn, LogOut, MessageSquare, MoreHorizontal, Pencil, Plus, Search, Settings2, Sparkles, Trash2, X } from "lucide-react";
 
 type Conversation = { id: string; title: string; updatedAt: string | Date; createdAt?: string | Date };
 type User = { id: string; username: string; email: string } | null;
-type AppView = "home" | "chat" | "coding" | "analytics" | "settings";
+type AppView = "home" | "chat" | "coding" | "analytics" | "settings" | "images";
 
 function relativeDate(value: string | Date) {
   const date = new Date(value);
@@ -20,10 +20,10 @@ function relativeDate(value: string | Date) {
 
 export function Sidebar({
   open, mobile, view, conversations, activeId, user, remainingPrompts,
-  onClose, onNewChat, onOpenConversation, onOpenCoding, onOpenAnalytics, onOpenSettings, onLogin, onLogout, onRename, onDelete,
+  onClose, onNewChat, onOpenChat, onOpenConversation, onOpenCoding, onOpenAnalytics, onOpenImages, onOpenSettings, onLogin, onLogout, onRename, onDelete,
 }: {
   open: boolean; mobile: boolean; view: AppView; conversations: Conversation[]; activeId: string | null; user: User; remainingPrompts: number | null;
-  onClose: () => void; onNewChat: () => void; onOpenConversation: (id: string) => void; onOpenCoding: () => void; onOpenAnalytics: () => void; onOpenSettings: () => void;
+  onClose: () => void; onNewChat: () => void; onOpenChat: () => void; onOpenConversation: (id: string) => void; onOpenCoding: () => void; onOpenAnalytics: () => void; onOpenImages: () => void; onOpenSettings: () => void;
   onLogin: () => void; onLogout: () => void; onRename: (conversation: Conversation) => void; onDelete: (conversation: Conversation) => void;
 }) {
   const [search, setSearch] = useState("");
@@ -45,6 +45,8 @@ export function Sidebar({
           <button type="button" className="brand-lockup" onClick={onNewChat} aria-label="PilotX AI home"><span className="brand-icon"><Sparkles size={19} strokeWidth={2.2} /></span><span><strong>PilotX</strong><small>AI STUDIO</small></span></button>
           {mobile && <button type="button" className="icon-button sidebar-close" aria-label="Close sidebar" onClick={onClose}><X size={18} /></button>}
           <button type="button" className="new-chat-button" onClick={() => { onNewChat(); closeIfMobile(); }}><Plus size={17} /><span>New chat</span><kbd>⌘ K</kbd></button>
+          <button type="button" className={`sidebar-nav-link ${view === "home" || view === "chat" ? "selected" : ""}`} onClick={() => { onOpenChat(); closeIfMobile(); }}><span className="nav-icon"><MessageSquare size={16} /></span><span>AI Chat</span></button>
+          <button type="button" className={`sidebar-nav-link ${view === "images" ? "selected" : ""}`} onClick={() => { onOpenImages(); closeIfMobile(); }}><span className="nav-icon image-nav-icon"><ImagePlus size={16} /></span><span>Image Generation</span></button>
           <button type="button" className={`sidebar-nav-link ${view === "coding" ? "selected" : ""}`} onClick={() => { onOpenCoding(); closeIfMobile(); }}><span className="nav-icon coding-nav-icon"><Code2 size={16} /></span><span>Coding assistant</span><span className="nav-new">NEW</span></button>
           <button type="button" className={`sidebar-nav-link ${view === "analytics" ? "selected" : ""}`} onClick={() => { onOpenAnalytics(); closeIfMobile(); }}><span className="nav-icon analytics-nav-icon"><BarChart3 size={16} /></span><span>Analytics data</span></button>
         </div>

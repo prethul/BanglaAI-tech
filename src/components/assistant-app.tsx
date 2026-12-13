@@ -11,13 +11,14 @@ import {
 import { AnalyticsWorkspace } from "@/components/analytics-workspace";
 import { AuthModal } from "@/components/auth-modal";
 import { CodingWorkspace } from "@/components/coding-workspace";
+import { ImageGenerationWorkspace } from "@/components/image-generation-workspace";
 import { PilotMarkdown } from "@/components/pilot-markdown";
 import { ProviderSelector } from "@/components/provider-selector";
 import { Sidebar } from "@/components/sidebar";
 import type { ProviderInfo } from "@/lib/ai/providers";
 
 type User = { id: string; username: string; email: string } | null;
-type AppView = "home" | "chat" | "coding" | "analytics" | "settings";
+type AppView = "home" | "chat" | "coding" | "analytics" | "settings" | "images";
 type Mode = "chat" | "research" | "recent";
 type Conversation = { id: string; title: string; updatedAt: string | Date; createdAt?: string | Date };
 type Source = { title: string; url: string; content?: string; publishedDate?: string | null; number?: number };
@@ -505,7 +506,7 @@ export function AssistantApp() {
   };
 
   const modeLabel = mode === "research" ? "Deep research" : mode === "recent" ? "Recent data" : "Ask anything";
-  const currentHeading = view === "coding" ? "Coding assistant" : view === "analytics" ? "Analytics data" : view === "settings" ? "Settings" : activeId ? conversationTitle : "New conversation";
+  const currentHeading = view === "coding" ? "Coding assistant" : view === "analytics" ? "Analytics data" : view === "settings" ? "Settings" : view === "images" ? "Image Generation" : activeId ? conversationTitle : "New conversation";
 
   const renderComposer = (hero = false) => (
     <form className={`composer-card ${hero ? "composer-hero" : "composer-docked"} ${mode !== "chat" ? "composer-has-mode" : ""}`} onSubmit={(event) => void handleSend(event)}>
@@ -538,7 +539,8 @@ export function AssistantApp() {
           open={isMobile ? mobileSidebarOpen : sidebarOpen} mobile={isMobile} view={view} conversations={conversations} activeId={activeId}
           user={user} remainingPrompts={guestRemaining}
           onClose={() => setMobileSidebarOpen(false)} onNewChat={resetChat} onOpenConversation={(id) => void openConversation(id)}
-          onOpenCoding={() => setView("coding")} onOpenAnalytics={() => setView("analytics")} onOpenSettings={() => setView("settings")}
+          onOpenChat={() => { setMode("chat"); setView(activeId ? "chat" : "home"); }}
+          onOpenCoding={() => setView("coding")} onOpenAnalytics={() => setView("analytics")} onOpenImages={() => setView("images")} onOpenSettings={() => setView("settings")}
           onLogin={() => showSignIn("login")} onLogout={() => void logout()} onRename={(conversation) => void renameConversation(conversation)} onDelete={(conversation) => void deleteConversation(conversation)}
         />
         <main className={`main-area ${sidebarOpen ? "main-with-sidebar" : "main-sidebar-hidden"}`}>
@@ -601,6 +603,7 @@ export function AssistantApp() {
 
             {view === "coding" && <CodingWorkspace providers={providers} provider={provider} model={model} onProviderChange={changeProvider} onModelChange={setModel} onBack={() => setView(activeId ? "chat" : "home")} onQuota={updateQuota} onLimit={handleGuestLimit} />}
             {view === "analytics" && <AnalyticsWorkspace providers={providers} provider={provider} model={model} onProviderChange={changeProvider} onModelChange={setModel} onBack={() => setView(activeId ? "chat" : "home")} onQuota={updateQuota} onLimit={handleGuestLimit} />}
+            <ImageGenerationWorkspace visible={view === "images"} />
             {view === "settings" && <section className="settings-page">
               <div className="settings-heading"><p className="eyebrow">PILOTX PREFERENCES</p><h1>Settings</h1><p>Make your workspace feel like yours.</p></div>
               <div className="settings-grid">

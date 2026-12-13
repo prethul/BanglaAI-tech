@@ -1,12 +1,13 @@
 # PilotX AI
 
-PilotX AI is a responsive multi-model assistant workspace for everyday chat, grounded web research, dataset exploration, and code assistance. It uses the Next.js App Router for both the web application and REST/SSE API, PostgreSQL with Drizzle ORM for persistent data, and server-side adapters for Gemini, Groq, APIVALE, and Tavily.
+PilotX AI is a responsive multi-model assistant workspace for everyday chat, Pollinations image generation, grounded web research, dataset exploration, and code assistance. It uses the Next.js App Router for both the web application and REST/SSE API, PostgreSQL with Drizzle ORM for persistent data, and server-side adapters for Gemini, Groq, APIVALE, Mistral, Pollinations, and Tavily.
 
 > **Architecture note:** this repository was provided as a Next.js + PostgreSQL + Drizzle starter. The backend is implemented as modular Next.js Route Handlers (Node.js), not as a second Python/FastAPI service. This keeps deployment to one web service, keeps provider credentials server-only, and avoids duplicating database/auth logic. Python is not required to run this version.
 
 ## What is included
 
-- **Chat with Gemini, Groq, or APIVALE** using server-only provider keys, environment-configured model allow-lists, streaming SSE, helpful provider errors, and Stop/Regenerate actions.
+- **Chat with Gemini, Groq, APIVALE, or Mistral AI** using server-only provider keys, environment-configured model allow-lists, streaming SSE, helpful provider errors, and Stop/Regenerate actions.
+- **Image Generation** in a dedicated workspace routed exclusively through Pollinations. Prompts, aspect ratios, local prompt enhancement, previews, downloads, regeneration, and copy-prompt actions are separate from chat providers. Recent images remain in the current page session and are not saved to the database.
 - **Guest access** with five AI prompts per persistent, random, HTTP-only guest cookie. The quota is reserved atomically in PostgreSQL and is shared by chat, research, coding, and natural-language dataset questions. Refreshing the page or opening another chat does not reset it.
 - **Authentication** with Argon2 password hashes, signed short-lived JWT access tokens, rotating database-backed refresh tokens in HTTP-only cookies, registration, login, refresh, logout, and the current-user endpoint.
 - **Saved conversations** with per-owner isolation, automatic first-prompt titles, search, rename, delete, bounded history reads, and guest-chat adoption when signing in or registering.
@@ -24,7 +25,8 @@ A provider key is required for AI generation. The application does **not** fabri
 - Tailwind CSS base setup plus custom responsive CSS
 - PostgreSQL, `pg`, Drizzle ORM, Drizzle Kit migrations
 - Argon2, `jose` JWT signing/verification, HTTP-only cookies
-- Gemini REST streaming API, Groq and APIVALE OpenAI-compatible Chat Completions
+- Gemini REST streaming API, Groq, APIVALE, and Mistral OpenAI-compatible Chat Completions
+- Pollinations image API (server-side Bearer authentication and binary image responses)
 - Tavily Search API
 - Monaco Editor, Recharts, React Markdown, GFM, syntax highlighting, Lucide React, Framer Motion
 
@@ -40,6 +42,7 @@ src/
       coding/route.ts             provider-backed coding tasks
       conversations/              list, load, rename, delete
       health/route.ts             deployment health check
+      image/generate/route.ts     Pollinations-only image generation
       models/route.ts             key-safe provider availability
       research/route.ts           Tavily grounded research/recent data
     globals.css
@@ -52,11 +55,13 @@ src/
     pilot-markdown.tsx
     analytics-workspace.tsx
     coding-workspace.tsx
+    image-generation-workspace.tsx
   db/
     index.ts
     schema.ts
   lib/
-    ai/providers.ts               separate provider adapters and SSE parsing
+    ai/providers.ts               separate chat provider adapters and SSE parsing
+    ai/image-generation.ts        isolated Pollinations image-generation service
     auth.ts                       sessions, JWTs, cookies, guest ownership
     guest-limit.ts                atomic five-prompt quota reservation
     http.ts
@@ -153,10 +158,12 @@ Add any provider keys you have. They are read only by server code:
 GEMINI_API_KEY=...
 GROQ_API_KEY=...
 APIVALE_API_KEY=...
+MISTRAL_API_KEY=...
+POLLINATIONS_API_KEY=...
 TAVILY_API_KEY=...
 ```
 
-Keep one or more provider keys blank if you do not have them; those providers will be shown as unavailable. `GEMINI_MODEL`, `GROQ_MODEL`, and `APIVALE_MODEL` set defaults. APIVALE uses `APIVALE_BASE_URL` (defaults to `https://apivale.com/v1`) and an OpenAI-compatible Chat Completions endpoint. Optional `*_MODELS` values are comma-separated allow-lists, for example `GROQ_MODELS=llama-3.3-70b-versatile,another-model-id`. The configured default is included automatically.
+Keep one or more chat provider keys blank if you do not have them; those providers will be shown as unavailable. `GEMINI_MODEL`, `GROQ_MODEL`, `APIVALE_MODEL`, and `MISTRAL_MODEL` set defaults. Mistral defaults to `mistral-small-latest` and uses `MISTRAL_BASE_URL` (defaults to `https://api.mistral.ai/v1`); APIVALE uses `APIVALE_BASE_URL` (defaults to `https://apivale.com/v1`). Both use OpenAI-compatible Chat Completions endpoints. `POLLINATIONS_BASE_URL` defaults to `https://gen.pollinations.ai` and is restricted to that official HTTPS host; `POLLINATIONS_IMAGE_MODEL` defaults to `black-forest-labs/flux.1-schnell`. Image Generation requires `POLLINATIONS_API_KEY` and always uses the separate Pollinations image endpoint; it does not use a selected chat provider. Optional `*_MODELS` values are comma-separated chat model allow-lists, for example `GROQ_MODELS=llama-3.3-70b-versatile,another-model-id`. The configured default is included automatically.
 
 ### 5. Generate/apply the database migration
 
@@ -212,6 +219,7 @@ All endpoints are same-origin under `/api`; no separate CORS/API server is requi
 | `GET`, `POST` | `/api/conversations` | List or create an owned conversation |
 | `GET`, `PATCH`, `DELETE` | `/api/conversations/:id` | Read, rename, or cascade-delete an owned thread |
 | `POST` | `/api/chat/stream` | Persisted streaming chat (`text/event-stream`) |
+| `POST` | `/api/image/generate` | Pollinations-only image generation (binary image response) |
 | `POST` | `/api/research` | Tavily-backed deep research or recent-data report |
 | `POST` | `/api/analytics` | Multipart CSV/XLSX/XLS profiling and optional AI question |
 | `POST` | `/api/coding` | Model-backed generate/fix/explain task |
@@ -229,9 +237,10 @@ All endpoints are same-origin under `/api`; no separate CORS/API server is requi
    - `ACCESS_TOKEN_EXPIRE_MINUTES` (optional; default 15)
    - `REFRESH_TOKEN_EXPIRE_DAYS` (optional; default 7)
    - `GUEST_SESSION_EXPIRE_DAYS` (optional; default 30)
-   - any of `GEMINI_API_KEY`, `GROQ_API_KEY`, `APIVALE_API_KEY`, `TAVILY_API_KEY`
-   - model variables as needed: `GEMINI_MODEL`, `GEMINI_MODELS`, `GROQ_MODEL`, `GROQ_MODELS`, `APIVALE_MODEL`, `APIVALE_MODELS`
-   - `APIVALE_BASE_URL` if using a non-default APIVALE API endpoint
+   - any of `GEMINI_API_KEY`, `GROQ_API_KEY`, `APIVALE_API_KEY`, `MISTRAL_API_KEY`, `POLLINATIONS_API_KEY`, `TAVILY_API_KEY`
+   - chat model variables as needed: `GEMINI_MODEL`, `GEMINI_MODELS`, `GROQ_MODEL`, `GROQ_MODELS`, `APIVALE_MODEL`, `APIVALE_MODELS`, `MISTRAL_MODEL`, `MISTRAL_MODELS`
+   - `APIVALE_BASE_URL` or `MISTRAL_BASE_URL` if using a non-default chat endpoint
+   - optionally `POLLINATIONS_IMAGE_MODEL` to select another model supported by Pollinations; `POLLINATIONS_BASE_URL` must remain `https://gen.pollinations.ai`
    - `NEXT_PUBLIC_APP_URL` set to your final HTTPS site URL (informational/public only; no secrets)
 4. Apply migrations to the production database **before** routing traffic to a schema-changing release. From a trusted machine/CI job with the production URL set, run:
 

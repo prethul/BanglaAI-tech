@@ -9,6 +9,7 @@ const providerLogos: Record<ProviderInfo["id"], string> = {
   gemini: "/provider-logos/gemini.svg",
   groq: "/provider-logos/groq.svg",
   apivale: "/provider-logos/apivale.svg",
+  mistral: "/provider-logos/mistral.svg",
 };
 
 function nextEnabledIndex(providers: ProviderInfo[], start: number, direction: 1 | -1) {

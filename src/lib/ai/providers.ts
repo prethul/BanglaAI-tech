@@ -1,4 +1,4 @@
-export type Provider = "gemini" | "groq" | "apivale";
+export type Provider = "gemini" | "groq" | "apivale" | "mistral";
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
 export type ProviderInfo = {
   id: Provider;
@@ -12,6 +12,7 @@ const providerDefinitions: Record<Provider, { name: string; key: string; model: 
   gemini: { name: "Google Gemini", key: "GEMINI_API_KEY", model: "GEMINI_MODEL", models: "GEMINI_MODELS", fallback: "gemini-2.5-flash" },
   groq: { name: "Groq", key: "GROQ_API_KEY", model: "GROQ_MODEL", models: "GROQ_MODELS", fallback: "llama-3.3-70b-versatile" },
   apivale: { name: "APIVALE", key: "APIVALE_API_KEY", model: "APIVALE_MODEL", models: "APIVALE_MODELS", fallback: "deepseek-v4-pro" },
+  mistral: { name: "Mistral AI", key: "MISTRAL_API_KEY", model: "MISTRAL_MODEL", models: "MISTRAL_MODELS", fallback: "mistral-small-latest" },
 };
 
 export function providerCatalog(): ProviderInfo[] {
@@ -93,9 +94,14 @@ export async function streamAI(
         }),
       });
     } else {
+      const baseUrl = provider === "mistral"
+        ? process.env.MISTRAL_BASE_URL?.trim() || "https://api.mistral.ai/v1"
+        : provider === "apivale"
+          ? process.env.APIVALE_BASE_URL?.trim() || "https://apivale.com/v1"
+          : "";
       const endpoint = provider === "groq"
         ? "https://api.groq.com/openai/v1/chat/completions"
-        : `${(process.env.APIVALE_BASE_URL?.trim() || "https://apivale.com/v1").replace(/\/+$/, "")}/chat/completions`;
+        : `${(baseUrl || "").replace(/\/+$/, "")}/chat/completions`;
       response = await fetch(endpoint, {
         method: "POST",
         headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
