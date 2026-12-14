@@ -71,7 +71,11 @@ export function speakText(id: string, text: string, lang: VoiceLang) {
 
 /** Reactive state for buttons: support, voice availability, and which message is speaking. */
 export function useSpeechSynthesisState(lang: VoiceLang) {
-  const [supported, setSupported] = useState(false);
+  const supported = useSyncExternalStore(
+    subscribe,
+    isSpeechSynthesisSupported,
+    () => false,
+  );
   const [voiceAvailable, setVoiceAvailable] = useState(true);
   const currentId = useSyncExternalStore(
     subscribe,
@@ -80,8 +84,7 @@ export function useSpeechSynthesisState(lang: VoiceLang) {
   );
 
   useEffect(() => {
-    if (!isSpeechSynthesisSupported()) return;
-    setSupported(true);
+    if (!supported) return;
 
     const synth = window.speechSynthesis;
     const refresh = () => {
@@ -93,7 +96,7 @@ export function useSpeechSynthesisState(lang: VoiceLang) {
     refresh();
     synth.addEventListener("voiceschanged", refresh);
     return () => synth.removeEventListener("voiceschanged", refresh);
-  }, [lang]);
+  }, [lang, supported]);
 
   return { supported, voiceAvailable, speakingId: currentId };
 }

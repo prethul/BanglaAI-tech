@@ -16,7 +16,9 @@ import { ImageGenerationWorkspace } from "@/components/image-generation-workspac
 import { PilotMarkdown } from "@/components/pilot-markdown";
 import { ProviderSelector } from "@/components/provider-selector";
 import { Sidebar } from "@/components/sidebar";
+import { SpeakButton, VoiceInputButton, VoiceLangToggle } from "@/components/voice-controls";
 import type { ProviderInfo } from "@/lib/ai/providers";
+import { useVoiceLang } from "@/lib/use-voice-lang";
 
 type User = { id: string; username: string; email: string } | null;
 type AppView = "home" | "chat" | "coding" | "analytics" | "settings" | "images";
@@ -60,6 +62,7 @@ function ModelControl({
 }
 
 export function AssistantApp() {
+  const { lang: voiceLang, setLang: setVoiceLang } = useVoiceLang();
   const [user, setUser] = useState<User>(null);
   const [guestRemaining, setGuestRemaining] = useState<number | null>(5);
   const [providers, setProviders] = useState<ProviderInfo[]>([]);
@@ -87,6 +90,11 @@ export function AssistantApp() {
   const controllerRef = useRef<AbortController | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
+
+  const appendVoiceText = useCallback((text: string) => {
+    setInput((current) => `${current}${current && !/\s$/.test(current) ? " " : ""}${text}`);
+    composerRef.current?.focus();
+  }, []);
 
   const selectedProvider = useMemo(() => providers.find((item) => item.id === provider), [providers, provider]);
   const lastAssistantIndex = useMemo(() => messages.reduce((last, message, index) => message.role === "assistant" && message.content ? index : last, -1), [messages]);
@@ -518,6 +526,7 @@ export function AssistantApp() {
           <ModelControl providers={providers} provider={provider} model={model} onProviderChange={changeProvider} onModelChange={setModel} compact />
           <span className="composer-tools-divider" />
           <label className="mode-picker-wrap"><Layers3 size={14} /><select aria-label="Assistant mode" value={mode} onChange={(event) => changeMode(event.target.value as Mode)}><option value="chat">Standard chat</option><option value="research">Deep research{researchEnabled ? "" : " · Setup needed"}</option><option value="recent">Recent data{researchEnabled ? "" : " · Setup needed"}</option></select><ChevronDown size={11} /></label>
+          <div className="composer-voice-tools"><VoiceLangToggle lang={voiceLang} onChange={setVoiceLang} /><VoiceInputButton lang={voiceLang} onText={appendVoiceText} disabled={pending} /></div>
           <button type="button" className="composer-attach" onClick={() => setView("analytics")} title="Analyze a CSV or Excel file"><FileUp size={15} /><span>Data</span></button>
         </div>
         <div className="composer-submit-group">
@@ -593,7 +602,7 @@ export function AssistantApp() {
                       <div className="message-heading"><div><strong>{message.role === "user" ? user?.username || "You" : "BanglaAI"}</strong>{message.role === "assistant" && message.provider && <span className="message-model-pill">{providerLabel(message.provider, providers)} · {message.model}</span>}</div><time>{shortDate(message.createdAt)}</time></div>
                       <div className={`message-content ${isPending ? "message-thinking" : ""}`}>{isPending ? <span className="thinking-indicator"><i /><i /><i /> Preparing a response</span> : message.role === "assistant" && !message.isError ? <PilotMarkdown content={message.content} /> : <p className="plain-message">{message.content}</p>}</div>
                       {message.sources?.length ? <div className="source-cards"><span className="source-cards-title">SOURCES FROM LIVE SEARCH</span>{message.sources.map((source, sourceIndex) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer noopener" className="source-card"><span className="source-number">{source.number || sourceIndex + 1}</span><span><strong>{source.title}</strong><small>{source.publishedDate ? `Published ${source.publishedDate}` : new URL(source.url).hostname}</small></span><ChevronRight size={13} /></a>)}</div> : null}
-                      {message.role === "assistant" && message.content && !message.isError && <div className="message-actions"><button type="button" onClick={() => void copyMessage(message)}>{copiedMessageId === message.id ? <Check size={13} /> : <Copy size={13} />}{copiedMessageId === message.id ? "Copied" : "Copy"}</button>{index === lastAssistantIndex && !pending && <button type="button" onClick={() => { const latestUser = [...messages].slice(0, index).reverse().find((item) => item.role === "user"); if (latestUser) void handleSend(undefined, { regenerate: true, content: latestUser.content }); }}><Activity size={13} /> Regenerate</button>}</div>}
+                      {message.role === "assistant" && message.content && !message.isError && <div className="message-actions"><button type="button" onClick={() => void copyMessage(message)}>{copiedMessageId === message.id ? <Check size={13} /> : <Copy size={13} />}{copiedMessageId === message.id ? "Copied" : "Copy"}</button><SpeakButton id={message.id} text={message.content} lang={voiceLang} />{index === lastAssistantIndex && !pending && <button type="button" onClick={() => { const latestUser = [...messages].slice(0, index).reverse().find((item) => item.role === "user"); if (latestUser) void handleSend(undefined, { regenerate: true, content: latestUser.content }); }}><Activity size={13} /> Regenerate</button>}</div>}
                     </div>
                   </article>;
                 })}

@@ -1,13 +1,14 @@
 // src/components/voice-controls.tsx
 "use client";
 
+import { useEffect } from "react";
 import { Mic, Square, Volume2 } from "lucide-react";
-import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
+import { useSpeechRecognition } from "@/lib/use-speech-recognition";
 import {
   speakText,
   stopSpeaking,
   useSpeechSynthesisState,
-} from "@/hooks/use-speech-synthesis";
+} from "@/lib/use-speech-synthesis";
 import type { VoiceLang } from "@/lib/speech";
 
 /* ------------------------------------------------------------------ */
@@ -27,6 +28,10 @@ export function VoiceInputButton({ lang, onText, disabled }: VoiceInputButtonPro
     onFinalText: onText,
   });
   const bn = lang === "bn-BD";
+
+  useEffect(() => {
+    if (disabled && listening) toggle();
+  }, [disabled, listening, toggle]);
 
   // Firefox and some browsers have no speech recognition, so the button is hidden there.
   if (!supported) return null;
@@ -111,7 +116,7 @@ interface VoiceLangToggleProps {
 
 export function VoiceLangToggle({ lang, onChange }: VoiceLangToggleProps) {
   return (
-    <span className="voice-lang" role="group" aria-label="Voice language">
+    <span className="voice-lang" role="group" aria-label={lang === "bn-BD" ? "ভয়েসের ভাষা" : "Voice language"}>
       <button
         type="button"
         className={lang === "bn-BD" ? "is-active" : ""}

@@ -1,7 +1,7 @@
 // src/hooks/use-speech-recognition.ts
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   getSpeechRecognitionCtor,
   recognitionErrorMessage,
@@ -15,8 +15,11 @@ interface Options {
   onFinalText: (text: string) => void;
 }
 
+const subscribeToSupport = () => () => {};
+const getSupportSnapshot = () => getSpeechRecognitionCtor() !== null;
+
 export function useSpeechRecognition({ lang, onFinalText }: Options) {
-  const [supported, setSupported] = useState(false);
+  const supported = useSyncExternalStore(subscribeToSupport, getSupportSnapshot, () => false);
   const [listening, setListening] = useState(false);
   const [interim, setInterim] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -28,11 +31,6 @@ export function useSpeechRecognition({ lang, onFinalText }: Options) {
   useEffect(() => {
     callbackRef.current = onFinalText;
   }, [onFinalText]);
-
-  // Detect support after mount so server and client HTML match.
-  useEffect(() => {
-    setSupported(getSpeechRecognitionCtor() !== null);
-  }, []);
 
   // Auto-hide error messages.
   useEffect(() => {
@@ -95,6 +93,8 @@ export function useSpeechRecognition({ lang, onFinalText }: Options) {
     try {
       recognition.start();
     } catch {
+      recognitionRef.current = null;
+      setListening(false);
       setError(recognitionErrorMessage("unknown", lang));
     }
   }, [lang]);
