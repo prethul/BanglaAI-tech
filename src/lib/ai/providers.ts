@@ -8,8 +8,8 @@ export type ProviderInfo = {
   models: string[];
 };
 
-const providerDefinitions: Record<Provider, { name: string; key: string; model: string; models: string; fallback: string }> = {
-  gemini: { name: "Google Gemini", key: "GEMINI_API_KEY", model: "GEMINI_MODEL", models: "GEMINI_MODELS", fallback: "gemini-2.5-flash" },
+const providerDefinitions: Record<Provider, { name: string; key: string; model: string; models: string; fallback: string; availableModels?: string[] }> = {
+  gemini: { name: "Google Gemini", key: "GEMINI_API_KEY", model: "GEMINI_MODEL", models: "GEMINI_MODELS", fallback: "gemini-2.5-flash", availableModels: ["gemini-2.5-flash"] },
   groq: { name: "Groq", key: "GROQ_API_KEY", model: "GROQ_MODEL", models: "GROQ_MODELS", fallback: "llama-3.3-70b-versatile" },
   apivale: { name: "APIVALE", key: "APIVALE_API_KEY", model: "APIVALE_MODEL", models: "APIVALE_MODELS", fallback: "deepseek-v4-pro" },
   mistral: { name: "Mistral AI", key: "MISTRAL_API_KEY", model: "MISTRAL_MODEL", models: "MISTRAL_MODELS", fallback: "mistral-small-latest" },
@@ -24,7 +24,7 @@ export function providerCatalog(): ProviderInfo[] {
       name: definition.name,
       enabled: Boolean(process.env[definition.key]?.trim()),
       defaultModel,
-      models: [...new Set([defaultModel, ...extraModels])],
+      models: [...new Set([defaultModel, ...(definition.availableModels || []), ...extraModels])],
     };
   });
 }
