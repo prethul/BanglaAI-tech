@@ -9,7 +9,7 @@ export type ProviderInfo = {
 };
 
 const providerDefinitions: Record<Provider, { name: string; key: string; model: string; models: string; fallback: string; availableModels?: string[] }> = {
-  gemini: { name: "Google Gemini", key: "GEMINI_API_KEY", model: "GEMINI_MODEL", models: "GEMINI_MODELS", fallback: "gemini-2.5-flash", availableModels: ["gemini-2.5-flash"] },
+  gemini: { name: "Google Gemini", key: "GEMINI_API_KEY", model: "GEMINI_MODEL", models: "GEMINI_MODELS", fallback: "gemini-2.5-flash", availableModels: ["gemini-2.5-flash", "gemini-3.8-flash"] },
   groq: { name: "Groq", key: "GROQ_API_KEY", model: "GROQ_MODEL", models: "GROQ_MODELS", fallback: "llama-3.3-70b-versatile" },
   apivale: { name: "APIVALE", key: "APIVALE_API_KEY", model: "APIVALE_MODEL", models: "APIVALE_MODELS", fallback: "deepseek-v4-pro" },
   mistral: { name: "Mistral AI", key: "MISTRAL_API_KEY", model: "MISTRAL_MODEL", models: "MISTRAL_MODELS", fallback: "mistral-small-latest" },
@@ -59,7 +59,8 @@ function friendlyProviderError(status: number, providerName: string) {
   if (status === 401 || status === 403) return `${providerName} rejected the server API key. Check the key in your environment settings.`;
   if (status === 404) return `The selected ${providerName} model is unavailable. Check the configured model name.`;
   if (status === 429) return `${providerName} is rate limiting requests. Please wait a moment and try again.`;
-  if (status >= 500) return `${providerName} is temporarily unavailable. Please try again shortly.`;
+  if (status === 503) return `${providerName} is temporarily overloaded or unavailable (HTTP 503). Please try again shortly.`;
+  if (status >= 500) return `${providerName} returned a server error (HTTP ${status}). Please try again shortly.`;
   return `${providerName} could not complete the request (HTTP ${status}).`;
 }
 
@@ -83,7 +84,7 @@ export async function streamAI(
         parts: [{ text: message.content }],
       }));
       const systemInstruction = messages.find((message) => message.role === "system")?.content;
-      response = await fetch(url, {
+      const request: RequestInit = {
         method: "POST",
         headers: { "content-type": "application/json", "x-goog-api-key": key },
         signal,
@@ -92,7 +93,13 @@ export async function streamAI(
           ...(systemInstruction ? { systemInstruction: { parts: [{ text: systemInstruction }] } } : {}),
           generationConfig: { temperature: 0.65 },
         }),
-      });
+      };
+      response = await fetch(url, request);
+      for (let attempt = 0; response.status === 503 && attempt < 2; attempt += 1) {
+        await response.body?.cancel().catch(() => undefined);
+        await new Promise((resolve) => setTimeout(resolve, 1000 * (attempt + 1)));
+        response = await fetch(url, request);
+      }
     } else {
       const baseUrl = provider === "mistral"
         ? process.env.MISTRAL_BASE_URL?.trim() || "https://api.mistral.ai/v1"
@@ -124,6 +131,7 @@ export async function streamAI(
 
   if (!response.ok) {
     await response.body?.cancel().catch(() => undefined);
+    if (response.status >= 500) console.error(`${info.name} returned upstream HTTP ${response.status}.`);
     throw new AIProviderError(friendlyProviderError(response.status, info.name), response.status === 429 ? 429 : 502);
   }
   if (!response.body) throw new AIProviderError(`${info.name} returned an empty response stream.`);

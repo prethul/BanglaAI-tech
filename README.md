@@ -230,7 +230,7 @@ Create the database first with pgAdmin, or `psql -U postgres -c "CREATE DATABASE
 
 Example allow-list: `GROQ_MODELS=llama-3.3-70b-versatile,another-model-id`
 
-Gemini 2.5 Flash is always available in the Gemini model selector, even when `GEMINI_MODEL` is set to a different default.
+Gemini 2.5 Flash and Gemini 3.8 Flash are always available in the Gemini model selector, even when `GEMINI_MODEL` is set to a different default.
 
 ---
 
